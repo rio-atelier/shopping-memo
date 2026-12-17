@@ -275,12 +275,17 @@ $('cfmCancel').onclick = () => cfmDone(false);
 
 /* ============================================================
    計算ロジック（すべて描画時計算。DBには保存しない）
-   - 未購入: 優先度（高→中→低）→ 登録順（created_at 昇順、同値は id 昇順）
+   - 未購入: 優先度（高→中→低）→ 登録順（created_at 昇順、同値は source_id 昇順→ id 昇順）
    - 購入済み: 下部の別セクション（登録順）
    - 目標価格合計: 未購入分のみ。null は 0 として計算
    ============================================================ */
 function byCreated(a, b){
   if(a.created_at !== b.created_at) return a.created_at < b.created_at ? -1 : 1;
+  // 同時刻に投入された移行行は移行元の登録順（source_id 昇順）を登録順とする。
+  // source_id のないアプリ内作成行は後ろに置く。
+  const sa = a.source_id != null ? a.source_id : Number.MAX_SAFE_INTEGER;
+  const sb = b.source_id != null ? b.source_id : Number.MAX_SAFE_INTEGER;
+  if(sa !== sb) return sa - sb;
   return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
 }
 function unpurchasedSorted(){
